@@ -1,0 +1,81 @@
+PRAGMA journal_mode = WAL
+PRAGMA foreign_keys = ON
+CREATE TABLE IF NOT EXISTS users (
+      id TEXT PRIMARY KEY,
+      username TEXT NOT NULL,
+      avatar TEXT,
+      discriminator TEXT NOT NULL
+    );
+CREATE TABLE IF NOT EXISTS servers (
+      id TEXT PRIMARY KEY,
+      name TEXT NOT NULL,
+      icon TEXT,
+      owner_id TEXT NOT NULL,
+      FOREIGN KEY (owner_id) REFERENCES users(id)
+    );
+CREATE TABLE IF NOT EXISTS channels (
+      id TEXT PRIMARY KEY,
+      server_id TEXT NOT NULL,
+      name TEXT NOT NULL,
+      type TEXT NOT NULL, -- 'text' or 'voice'
+      FOREIGN KEY (server_id) REFERENCES servers(id) ON DELETE CASCADE
+    );
+CREATE TABLE IF NOT EXISTS roles (
+      id TEXT PRIMARY KEY,
+      server_id TEXT NOT NULL,
+      name TEXT NOT NULL,
+      color TEXT NOT NULL,
+      FOREIGN KEY (server_id) REFERENCES servers(id) ON DELETE CASCADE
+    );
+CREATE TABLE IF NOT EXISTS server_members (
+      user_id TEXT NOT NULL,
+      server_id TEXT NOT NULL,
+      role_id TEXT,
+      PRIMARY KEY (user_id, server_id),
+      FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+      FOREIGN KEY (server_id) REFERENCES servers(id) ON DELETE CASCADE,
+      FOREIGN KEY (role_id) REFERENCES roles(id) ON DELETE SET NULL
+    );
+CREATE TABLE IF NOT EXISTS messages (
+      id TEXT PRIMARY KEY,
+      channel_id TEXT NOT NULL,
+      user_id TEXT NOT NULL,
+      content TEXT NOT NULL,
+      timestamp DATETIME DEFAULT CURRENT_TIMESTAMP,
+      FOREIGN KEY (channel_id) REFERENCES channels(id) ON DELETE CASCADE,
+      FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+    );
+CREATE TABLE IF NOT EXISTS reactions (
+      id TEXT PRIMARY KEY,
+      message_id TEXT NOT NULL,
+      user_id TEXT NOT NULL,
+      emoji TEXT NOT NULL,
+      FOREIGN KEY (message_id) REFERENCES messages(id) ON DELETE CASCADE,
+      FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+    );
+SELECT COUNT(*) as count FROM users
+Seeding database...
+INSERT INTO users (id, username, avatar, discriminator) VALUES ('u1', 'Jules', 'https://cdn.discordapp.com/embed'/*+14 bytes*/, '0001')
+INSERT INTO users (id, username, avatar, discriminator) VALUES ('u2', 'Wumpus', 'https://cdn.discordapp.com/embed'/*+14 bytes*/, '0002')
+INSERT INTO servers (id, name, icon, owner_id) VALUES ('s1', 'Sapiy Official', NULL, 'u1')
+INSERT INTO roles (id, server_id, name, color) VALUES ('r1', 's1', 'Admin', '#e74c3c')
+INSERT INTO roles (id, server_id, name, color) VALUES ('r2', 's1', 'Member', '#3498db')
+INSERT INTO server_members (user_id, server_id, role_id) VALUES ('u1', 's1', 'r1')
+INSERT INTO server_members (user_id, server_id, role_id) VALUES ('u2', 's1', 'r2')
+INSERT INTO channels (id, server_id, name, type) VALUES ('c1', 's1', 'general', 'text')
+INSERT INTO channels (id, server_id, name, type) VALUES ('c2', 's1', 'voice-chat', 'voice')
+INSERT INTO messages (id, channel_id, user_id, content) VALUES ('m1', 'c1', 'u1', 'Welcome to Sapiy! A Discord 2015'/*+12 bytes*/)
+INSERT INTO messages (id, channel_id, user_id, content) VALUES ('m2', 'c1', 'u2', 'Wow, it looks just like the old '/*+5 bytes*/)
+INSERT INTO reactions (id, message_id, user_id, emoji) VALUES ('re1', 'm1', 'u2', '🔥')
+Seeding complete.
+Sapiy server running on port 3001
+SELECT * FROM servers
+SELECT * FROM channels
+SELECT * FROM users
+SELECT * FROM roles
+SELECT * FROM server_members
+SELECT * FROM messages ORDER BY timestamp ASC
+SELECT * FROM reactions WHERE message_id = 'm1'
+SELECT * FROM reactions WHERE message_id = 'm2'
+User connected: Nf4h1gQC-4_6kix5AAAB
+User disconnected: Nf4h1gQC-4_6kix5AAAB
